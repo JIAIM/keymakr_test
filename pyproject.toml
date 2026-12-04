@@ -7,7 +7,10 @@ name = "annotation-scorer"
 version = "0.1.0"
 description = "Annotation quality scoring against ground truth"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pillow", "scipy"]
+dependencies = ["numpy", "pillow>=10.1", "scipy"]
+
+[project.scripts]
+annotation-scorer = "annotation_scorer.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
