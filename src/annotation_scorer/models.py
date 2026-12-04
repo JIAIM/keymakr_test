@@ -62,3 +62,42 @@ class MatchResult:
     matches: list[Match]
     false_negatives: list[AnnotatedObject]
     false_positives: list[AnnotatedObject]
+
+
+@dataclass(eq=False)
+class AttributeMismatch:
+    """A checked attribute whose annotator value differs from the ground truth.
+
+    For frame attributes gt_nm and pred_nm are None. A wrong class is reported
+    with name "class".
+    """
+
+    gt_nm: str | None
+    pred_nm: str | None
+    name: str
+    expected: Any
+    actual: Any
+
+
+@dataclass(eq=False)
+class AttributeReport:
+    """How many checked attributes are correct, and which ones are not."""
+
+    correct: int
+    total: int
+    mismatches: list[AttributeMismatch]
+
+    @property
+    def score(self) -> float:
+        """Share of correct attributes; 1.0 when nothing was checked."""
+        return self.correct / self.total if self.total else 1.0
+
+
+@dataclass(eq=False)
+class ScoreResult:
+    """Final score with all its components."""
+
+    score: float
+    geometry: float
+    attributes: AttributeReport
+    matching: MatchResult

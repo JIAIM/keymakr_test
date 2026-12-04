@@ -52,7 +52,7 @@ def assign_pairs(iou: np.ndarray, threshold: float) -> list[tuple[int, int]]:
     """
     if not 0 < threshold <= 1:
         raise ValueError(f"threshold must be in (0, 1], got {threshold}")
-    
+
     if iou.size == 0:
         return []
 

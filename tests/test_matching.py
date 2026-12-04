@@ -77,6 +77,22 @@ def test_assign_keeps_pair_equal_to_threshold():
     assert assign_pairs(np.array([[0.5]]), 0.5) == [(0, 0)]
 
 
+@pytest.mark.parametrize("threshold", [0, -0.1, 1.01, float("nan")])
+def test_assign_rejects_invalid_threshold(threshold):
+    with pytest.raises(ValueError, match="threshold must be in"):
+        assign_pairs(np.array([[0.5]]), threshold)
+
+
+def test_assign_rejects_invalid_threshold_on_empty_matrix():
+    # The threshold is checked before the early return for an empty matrix.
+    with pytest.raises(ValueError, match="threshold must be in"):
+        assign_pairs(np.zeros((0, 0)), 0)
+
+
+def test_assign_accepts_threshold_one():
+    assert assign_pairs(np.array([[1.0, 0.99]]), 1) == [(0, 0)]
+
+
 def test_assign_more_rows_than_cols():
     iou = np.array([[0.2], [0.9], [0.4]])
     assert assign_pairs(iou, 0.1) == [(1, 0)]
@@ -192,6 +208,11 @@ def test_objects_matched_in_pass_one_are_not_reused():
         True,
         False,
     ]
+
+
+def test_match_frame_rejects_zero_threshold():
+    with pytest.raises(ValueError, match="threshold must be in"):
+        match_frame(frame(box("g", "car", 0)), frame(box("p", "car", 50)), threshold=0)
 
 
 def test_custom_thresholds():
