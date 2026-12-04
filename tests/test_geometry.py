@@ -5,7 +5,12 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from annotation_scorer.geometry import bbox_to_mask, iou_bboxes, iou_masks, rasterize_polygon
+from annotation_scorer.geometry import (
+    bbox_to_mask,
+    iou_bboxes,
+    iou_masks,
+    rasterize_polygon,
+)
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 W, H = 20, 15
@@ -32,7 +37,9 @@ def test_rect_polygon_matches_bbox_mask(box):
 
 def test_vertex_order_does_not_matter():
     tri = [[1.2, 1.5], [17.8, 3.1], [6.4, 13.9]]
-    assert np.array_equal(rasterize_polygon(tri, W, H), rasterize_polygon(tri[::-1], W, H))
+    assert np.array_equal(
+        rasterize_polygon(tri, W, H), rasterize_polygon(tri[::-1], W, H)
+    )
 
 
 def test_triangle_pixel_count_close_to_area():
@@ -61,7 +68,9 @@ def test_polygon_fully_outside_is_empty():
     assert not rasterize_polygon(rect(50, 50, 60, 60), W, H).any()
 
 
-@pytest.mark.parametrize("points", [[[1, 1], [5, 5]], [1, 2, 3], [[1, 1, 1], [2, 2, 2], [3, 3, 3]]])
+@pytest.mark.parametrize(
+    "points", [[[1, 1], [5, 5]], [1, 2, 3], [[1, 1, 1], [2, 2, 2], [3, 3, 3]]]
+)
 def test_invalid_polygon_raises(points):
     with pytest.raises(ValueError):
         rasterize_polygon(points, W, H)
@@ -90,7 +99,12 @@ def test_iou_masks_identical():
 
 
 def test_iou_masks_disjoint():
-    assert iou_masks(bbox_to_mask((0, 0, 4, 4), W, H), bbox_to_mask((10, 10, 14, 14), W, H)) == 0.0
+    assert (
+        iou_masks(
+            bbox_to_mask((0, 0, 4, 4), W, H), bbox_to_mask((10, 10, 14, 14), W, H)
+        )
+        == 0.0
+    )
 
 
 def test_iou_masks_half_overlap():
@@ -113,7 +127,9 @@ def test_iou_masks_shape_mismatch_raises():
 
 
 def test_iou_bboxes_identical():
-    assert iou_bboxes((1.5, 2.5, 7.25, 9.0), (1.5, 2.5, 7.25, 9.0)) == pytest.approx(1.0)
+    assert iou_bboxes((1.5, 2.5, 7.25, 9.0), (1.5, 2.5, 7.25, 9.0)) == pytest.approx(
+        1.0
+    )
 
 
 def test_iou_bboxes_disjoint():
@@ -150,7 +166,9 @@ def test_iou_bboxes_close_to_mask_iou():
     assert iou_bboxes(a, b) == pytest.approx(via_masks, abs=0.02)
 
 
-@pytest.mark.parametrize("bad", [(5, 0, 5, 4), (5, 0, 1, 4), (0, 4, 4, 4), (0, 4, 4, 0)])
+@pytest.mark.parametrize(
+    "bad", [(5, 0, 5, 4), (5, 0, 1, 4), (0, 4, 4, 4), (0, 4, 4, 0)]
+)
 def test_iou_bboxes_invalid_box_raises(bad):
     with pytest.raises(ValueError):
         iou_bboxes(bad, (0, 0, 4, 4))

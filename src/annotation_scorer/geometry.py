@@ -14,14 +14,18 @@ BBox = tuple[float, float, float, float]  # (x1, y1, x2, y2)
 SAMPLE_OFFSET = 1.0
 
 
-def rasterize_polygon(points: Sequence[Sequence[float]], width: int, height: int) -> np.ndarray:
+def rasterize_polygon(
+    points: Sequence[Sequence[float]], width: int, height: int
+) -> np.ndarray:
     """Rasterize a single polygon ring into a boolean mask of shape (height, width).
 
     Uses the even-odd rule. Parts of the polygon outside the frame are clipped.
     """
     pts = np.asarray(points, dtype=float)
     if pts.ndim != 2 or pts.shape[1] != 2:
-        raise ValueError(f"polygon must be a list of [x, y] points, got shape {pts.shape}")
+        raise ValueError(
+            f"polygon must be a list of [x, y] points, got shape {pts.shape}"
+        )
     if len(pts) < 3:
         raise ValueError(f"polygon needs at least 3 points, got {len(pts)}")
 
@@ -72,20 +76,16 @@ def iou_masks(a: np.ndarray, b: np.ndarray) -> float:
     return np.count_nonzero(a & b) / union
 
 
-def check_bbox(a: BBox) -> bool:
-    """Validate bbox size and data"""
-    if len(a) == 4:
-        x1, y1, x2, y2 = a
-        if x1 < x2 and y1 < y2:
-            return True
-    return False
+def validate_bbox(bbox: BBox) -> None:
+    """Raise ValueError unless bbox is (x1, y1, x2, y2) with x1 < x2 and y1 < y2."""
+    if len(bbox) != 4 or not (bbox[0] < bbox[2] and bbox[1] < bbox[3]):
+        raise ValueError(f"Invalid {bbox}: x1 < x2 and y1 < y2")
 
-def square_bbox(a:BBox) -> float:
-    """Calculate bbox square"""
-    if not check_bbox(a):
-        raise ValueError("Invalid bbox: expected x1 < x2 and y1 < y2")
-    return (a[2]-a[0])*(a[3]-a[1])
-        
+
+def bbox_area(bbox: BBox) -> float:
+    """Calculate bbox area"""
+    return (bbox[2] - bbox[0]) * (bbox[3] - bbox[1])
+
 
 def iou_bboxes(a: BBox, b: BBox) -> float:
     """IoU of two boxes computed analytically from their coordinates.
@@ -93,25 +93,23 @@ def iou_bboxes(a: BBox, b: BBox) -> float:
     Boxes are (x1, y1, x2, y2) with x1 < x2 and y1 < y2; otherwise ValueError.
     Boxes that only touch or do not overlap give 0.0.
     """
-    if not check_bbox(a) or not check_bbox(b):
-        raise ValueError("Invalid bbox: expected x1 < x2 and y1 < y2")
-    
-    left = max(a[0],b[0])
-    top = max(a[1],b[1])
-    right = min(a[2],b[2])
-    bottom  = min(a[3],b[3])
-    
+    validate_bbox(a)
+    validate_bbox(b)
+
+    left = max(a[0], b[0])
+    top = max(a[1], b[1])
+    right = min(a[2], b[2])
+    bottom = min(a[3], b[3])
+
     height = bottom - top
-    lenght = right - left
-    
-    if height <= 0 or lenght <= 0:
+    width = right - left
+
+    if height <= 0 or width <= 0:
         return 0.0
-    
-    s_intersection = height * lenght
-    s_union = square_bbox(a) + square_bbox(b) - s_intersection
-    
-    iou = s_intersection/s_union 
-    
+
+    intersection = height * width
+    union = bbox_area(a) + bbox_area(b) - intersection
+
+    iou = intersection / union
+
     return iou
-    
-    
