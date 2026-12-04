@@ -6,10 +6,12 @@ import pytest
 from PIL import Image
 
 from annotation_scorer.geometry import (
+    bbox_area,
     bbox_to_mask,
     iou_bboxes,
     iou_masks,
     rasterize_polygon,
+    validate_bbox,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -174,3 +176,45 @@ def test_iou_bboxes_invalid_box_raises(bad):
         iou_bboxes(bad, (0, 0, 4, 4))
     with pytest.raises(ValueError):
         iou_bboxes((0, 0, 4, 4), bad)
+
+
+# --- validate_bbox / bbox_area ---
+
+
+@pytest.mark.parametrize("box", [(0, 0, 4, 4), (1.5, 2.25, 1.75, 9.0), (-3, -2, -1, 0)])
+def test_validate_bbox_accepts_valid(box):
+    validate_bbox(box)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        (5, 0, 5, 4),  # zero width
+        (5, 0, 1, 4),  # x1 > x2
+        (0, 4, 4, 4),  # zero height
+        (0, 4, 4, 0),  # y1 > y2
+        (0, 0, 4),  # too few values
+        (0, 0, 4, 4, 1),  # too many values
+        (0, 0, float("nan"), 4),  # NaN coordinate
+    ],
+)
+def test_validate_bbox_rejects_invalid(bad):
+    with pytest.raises(ValueError):
+        validate_bbox(bad)
+
+
+def test_validate_bbox_message_contains_box():
+    with pytest.raises(ValueError, match=r"5, 0, 1, 4"):
+        validate_bbox((5, 0, 1, 4))
+
+
+@pytest.mark.parametrize(
+    ("box", "area"),
+    [
+        ((1, 2, 4, 6), 12),
+        ((0.5, 0.25, 2.0, 1.25), 1.5),
+        ((-3, -2, -1, 0), 4),
+    ],
+)
+def test_bbox_area(box, area):
+    assert bbox_area(box) == pytest.approx(area)

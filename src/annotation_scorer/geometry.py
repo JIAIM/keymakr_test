@@ -47,7 +47,7 @@ def rasterize_polygon(
     inside = np.zeros(xs.shape, dtype=bool)
     # Cast a ray to the left and count edge crossings. The half-open tests
     # (ya >= y) and (x_cross < x) make boundaries behave like the box rule above.
-    for (xa, ya), (xb, yb) in zip(pts, np.roll(pts, -1, axis=0)):
+    for (xa, ya), (xb, yb) in zip(pts, np.roll(pts, -1, axis=0), strict=True):
         if ya == yb:
             continue
         crosses = (ya >= ys) != (yb >= ys)
