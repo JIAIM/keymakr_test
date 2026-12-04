@@ -38,3 +38,27 @@ class Frame:
     height: int
     attributes: dict[str, Any]
     objects: list[AnnotatedObject]
+
+
+@dataclass(eq=False)
+class Match:
+    """A ground-truth object paired with an annotator's object."""
+
+    gt: AnnotatedObject
+    pred: AnnotatedObject
+    iou: float
+    # Another candidate above the threshold competed for gt or pred.
+    ambiguous: bool = False
+
+    @property
+    def class_ok(self) -> bool:
+        return self.gt.cls == self.pred.cls
+
+
+@dataclass(eq=False)
+class MatchResult:
+    """Outcome of matching two frames: pairs, missed (FN) and extra (FP) objects."""
+
+    matches: list[Match]
+    false_negatives: list[AnnotatedObject]
+    false_positives: list[AnnotatedObject]
