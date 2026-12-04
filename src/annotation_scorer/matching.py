@@ -50,6 +50,9 @@ def assign_pairs(iou: np.ndarray, threshold: float) -> list[tuple[int, int]]:
     kept. Returns (row, col) pairs as plain ints, sorted by row. The input
     matrix is not modified. An empty matrix gives [].
     """
+    if not 0 < threshold <= 1:
+        raise ValueError(f"threshold must be in (0, 1], got {threshold}")
+    
     if iou.size == 0:
         return []
 
