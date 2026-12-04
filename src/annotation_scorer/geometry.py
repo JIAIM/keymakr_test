@@ -79,7 +79,7 @@ def iou_masks(a: np.ndarray, b: np.ndarray) -> float:
 def validate_bbox(bbox: BBox) -> None:
     """Raise ValueError unless bbox is (x1, y1, x2, y2) with x1 < x2 and y1 < y2."""
     if len(bbox) != 4 or not (bbox[0] < bbox[2] and bbox[1] < bbox[3]):
-        raise ValueError(f"Invalid {bbox}: x1 < x2 and y1 < y2")
+        raise ValueError(f"bbox must satisfy x1 < x2 and y1 < y2, got {bbox}")
 
 
 def bbox_area(bbox: BBox) -> float:

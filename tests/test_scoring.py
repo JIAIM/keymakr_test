@@ -117,6 +117,22 @@ def test_final_score_returns_float():
     assert isinstance(final_score(1, 1), float)
 
 
+def test_final_score_float_for_int_inputs():
+    assert isinstance(final_score(1, 1, w_geometry=1, w_attributes=0), float)
+
+
+def test_final_score_never_exceeds_100():
+    # Weights summing to 1 only up to rounding must not push the score above 100.
+    assert final_score(1.0, 1.0, w_geometry=0.7 + 1e-12, w_attributes=0.3) <= 100.0
+
+
+def test_final_score_error_message_style():
+    with pytest.raises(ValueError, match=r"^weights must sum to 1, got 1\.1"):
+        final_score(0.5, 0.5, w_geometry=0.7, w_attributes=0.4)
+    with pytest.raises(ValueError, match=r"^geometry must be in \[0, 1\], got 1\.5"):
+        final_score(1.5, 0.5)
+
+
 @pytest.mark.parametrize(
     ("w_geometry", "w_attributes"), [(0.7, 0.4), (0.5, 0.4), (1.2, -0.2), (-0.1, 1.1)]
 )

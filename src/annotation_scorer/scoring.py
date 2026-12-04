@@ -59,10 +59,10 @@ def final_score(
     and sum to 1 (up to floating-point error). Otherwise ValueError.
     """
     if not 0 <= geometry <= 1:
-        raise ValueError(f"geometry must be in 0..1, got {geometry}")
+        raise ValueError(f"geometry must be in [0, 1], got {geometry}")
 
     if not 0 <= attributes <= 1:
-        raise ValueError(f"attributes must be in 0..1, got {attributes}")
+        raise ValueError(f"attributes must be in [0, 1], got {attributes}")
 
     if w_geometry < 0:
         raise ValueError(f"w_geometry must be >= 0, got {w_geometry}")
@@ -70,12 +70,10 @@ def final_score(
     if w_attributes < 0:
         raise ValueError(f"w_attributes must be >= 0, got {w_attributes}")
 
-    if not math.isclose(w_attributes + w_geometry, 1.0):
-        raise ValueError(
-            f"Sum of weights must be 1 (up to floating-point error), got {w_attributes + w_geometry}"
-        )
+    if not math.isclose(w_geometry + w_attributes, 1.0):
+        raise ValueError(f"weights must sum to 1, got {w_geometry + w_attributes}")
 
-    return 100 * (w_geometry * geometry + w_attributes * attributes)
+    return min(100.0, float(100 * (w_geometry * geometry + w_attributes * attributes)))
 
 
 def attribute_report(gt: Frame, pred: Frame, result: MatchResult) -> AttributeReport:
